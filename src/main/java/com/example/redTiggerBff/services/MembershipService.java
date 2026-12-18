@@ -47,12 +47,20 @@ public class MembershipService {
         m.setJobTitle(r.jobTitle());
         m.setPaymentMethod(r.paymentMethod().name());
         // Fee is decided by the server, never taken from the browser
-        m.setAnnualFeeEur(r.occupation() == Enums.Occupation.STUDENT ? 0 : 30);
+        boolean isStudent =
+                r.occupation() == Enums.Occupation.STUDENT;
+
+        m.setAnnualFeeEur(isStudent ? 0 : 30);
+
+        m.setFeePaymentStatus(
+                isStudent ? "NOT_REQUIRED" : "OUTSTANDING"
+        );
         m.setNewsletterOptIn(r.newsletterOptIn());
         m.setPrivacyAcceptedAt(now);
         m.setStatutesAcceptedAt(now);
         m.setMessage(r.message());
-        m.setStatus(Enums.Status.PENDING.name());
+        m.setRole("MEMBER");
+        m.setStatus(Enums.Status.ACTIVE.name());
         m.setCreatedAt(now);
 
         try {

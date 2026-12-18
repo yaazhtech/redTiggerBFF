@@ -4,8 +4,8 @@ package com.example.redTiggerBff.entity;
 import lombok.Data;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbBean;
 import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbPartitionKey;
-import java.time.Instant;
 import java.time.LocalDate;
+import java.time.Instant;
 
 @Data
 @DynamoDbBean
@@ -37,10 +37,8 @@ public class Member {
     private String status;
     private Instant createdAt;
     private String role;
-    private String passwordHash;
-    private String activationToken;
-    private Instant tokenExpiresAt;
     private Integer feePaidYear;
+    private String feePaymentStatus;
     private String university;
     private String enrolledUntil;
     private String occupationDetail;

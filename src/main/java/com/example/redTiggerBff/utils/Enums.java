@@ -6,5 +6,5 @@ public final class Enums {
     public enum CricketExperience { WATCHING, BEGINNER, INTERMEDIATE, ADVANCED }
     public enum Occupation { STUDENT, IT_PROFESSIONAL, OTHER }
     public enum PaymentMethod { BANK_TRANSFER, SEPA_DIRECT_DEBIT }
-    public enum Status { PENDING, APPROVED, REJECTED, ACTIVE, RESIGNED }
+    public enum Status { ACTIVE, RESIGNED }
 }
