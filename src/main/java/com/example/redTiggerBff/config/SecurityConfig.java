@@ -162,8 +162,8 @@ public class SecurityConfig {
                 );
             }
 
-            String adminEmail =
-                    email.trim().toLowerCase(Locale.ROOT);
+            String adminEmail = email.trim()
+                    .toLowerCase(Locale.ROOT);
 
             Member existing = table.getItem(
                     Key.builder()
@@ -173,10 +173,19 @@ public class SecurityConfig {
 
             if (existing != null) {
 
-                if (!"ADMIN".equalsIgnoreCase(existing.getRole())) {
+                if (!"ADMIN".equalsIgnoreCase(
+                        existing.getRole())) {
+
                     throw new IllegalStateException(
                             "Configured admin email already belongs to a non-admin account"
                     );
+                }
+
+                if (!"ACTIVE".equals(existing.getStatus())) {
+
+                    existing.setStatus("ACTIVE");
+
+                    table.putItem(existing);
                 }
 
                 return;
@@ -194,4 +203,6 @@ public class SecurityConfig {
             table.putItem(admin);
         };
     }
+
+
 }

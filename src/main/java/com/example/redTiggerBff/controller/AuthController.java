@@ -130,16 +130,28 @@ public class AuthController {
     }
 
     private Map<String, Object> profile(Member m) {
+
         Map<String, Object> p = new HashMap<>();
+
         p.put("id", m.getEmail());
         p.put("email", m.getEmail());
         p.put("fullName", m.getFullName());
-        p.put("role", m.getRole() == null ? "user" : m.getRole().toLowerCase(Locale.ROOT));
+
+        p.put("role", m.getRole() == null
+                ? "user"
+                : m.getRole().toLowerCase(Locale.ROOT));
+
         p.put("membershipStatus", m.getStatus() == null
-                ? "inactive" : m.getStatus().toLowerCase(Locale.ROOT));
+                ? "inactive"
+                : m.getStatus().toLowerCase(Locale.ROOT));
+
         p.put("feePaidYear", m.getFeePaidYear());
-        p.put("feePaymentStatus", m.getFeePaymentStatus() == null
-                ? "OUTSTANDING" : m.getFeePaymentStatus());
+
+        p.put("feePaymentStatus",
+                m.getFeePaymentStatus() == null
+                        ? "OUTSTANDING"
+                        : m.getFeePaymentStatus());
+
         return p;
     }
 
