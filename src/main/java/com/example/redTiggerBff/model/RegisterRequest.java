@@ -25,4 +25,6 @@ public record RegisterRequest(
         @AssertTrue boolean statutesAccepted,
         boolean newsletterOptIn,
         @Size(max = 1000) String message
+
+
 ) {}

@@ -96,7 +96,7 @@ public class RegistrationOtpService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
                     "No active member account found for this email.");
         }
-        verifyAndConsumeNormalized(email, otp);
+        verifyAndConsumeNormalized(email, otp, true);
 
         // Repair legacy accounts and activate accounts approved before the OTP-only flow.
         boolean memberChanged = false;
@@ -211,14 +211,26 @@ public class RegistrationOtpService {
     }
 
     public void verifyAndConsume(String requestedEmail, String otp) {
-        verifyAndConsumeNormalized(normalizeEmail(requestedEmail), otp);
+        verifyAndConsumeNormalized(
+                normalizeEmail(requestedEmail), otp, true);
     }
 
-    private void verifyAndConsumeNormalized(String email, String otp) {
+    public void verifyRegistrationOtp(String requestedEmail, String otp) {
+        verifyAndConsumeNormalized(
+                normalizeEmail(requestedEmail), otp, false);
+    }
+
+
+    private void verifyAndConsumeNormalized(String email, String otp,boolean consume) {
         RegistrationOtp record = otpTable.getItem(Key.builder().partitionValue(email).build());
         if (record == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "No registration code found. Please request a new one.");
+        }
+        // Verify without deleting the OTP.
+// The OTP will be consumed during final registration.
+        if (!consume) {
+            return;
         }
 
         long now = Instant.now().getEpochSecond();

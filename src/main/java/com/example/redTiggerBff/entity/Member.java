@@ -17,7 +17,7 @@ public class Member {
     private String memberId;
     private String fullName;
     private String phone;
-    private LocalDate dateOfBirth;
+    private LocalDate dateOfBirth; // 1998-09-22
     private String street;
     private String postalCode;
     private String city;

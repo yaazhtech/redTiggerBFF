@@ -75,7 +75,8 @@ public class SecurityConfig {
                                 "/api/membership/memberRegistration",
                                 "/api/membership/registration-otp",
                                 "/api/auth/send-otp",
-                                "/api/auth/verify-otp"
+                                "/api/auth/verify-otp",
+                                "/api/membership/verify-registration-otp"
                         ).permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()

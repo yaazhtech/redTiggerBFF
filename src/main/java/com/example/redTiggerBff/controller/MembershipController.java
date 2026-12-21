@@ -56,6 +56,28 @@ public class MembershipController {
                 "annualFeeEur", m.getAnnualFeeEur());
     }
 
+    public record VerifyRegistrationOtpRequest(
+            @NotBlank @Email @Size(max = 150) String email,
+            @NotBlank
+            @jakarta.validation.constraints.Pattern(regexp = "[0-9]{6}")
+            String otp
+    ) {}
+
+    @CrossOrigin
+    @PostMapping("/verify-registration-otp")
+    public Map<String, Object> verifyRegistrationOtp(
+            @Valid @RequestBody VerifyRegistrationOtpRequest request) {
+
+        registrationOtpService.verifyRegistrationOtp(
+                request.email(),
+                request.otp()
+        );
+
+        return Map.of(
+                "verified", true,
+                "message", "Email verified successfully"
+        );
+    }
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, String>> handleResponseStatusException(ResponseStatusException e) {
         return ResponseEntity.status(e.getStatusCode())
