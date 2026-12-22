@@ -150,38 +150,38 @@ public class DynamoConfig {
         );
     }
 
-    @Bean
-    @Order(0)
-    public ApplicationRunner createDynamoTableIfMissing(
-            DynamoDbClient client,
-            @Value("${app.dynamodb.create-tables:false}")
-            boolean createTables) {
-
-        return args -> {
-
-            if (!createTables) {
-                return;
-            }
-
-            createTableIfMissing(
-                    client,
-                    Member.TABLE_NAME,
-                    "email"
-            );
-
-            createTableIfMissing(
-                    client,
-                    RegistrationOtp.TABLE_NAME,
-                    "email"
-            );
-
-            createTableIfMissing(
-                    client,
-                    Event.TABLE_NAME,
-                    "eventId"
-            );
-        };
-    }
+//    @Bean
+//    @Order(0)
+//    public ApplicationRunner createDynamoTableIfMissing(
+//            DynamoDbClient client,
+//            @Value("${app.dynamodb.create-tables:false}")
+//            boolean createTables) {
+//
+//        return args -> {
+//
+//            if (!createTables) {
+//                return;
+//            }
+//
+//            createTableIfMissing(
+//                    client,
+//                    Member.TABLE_NAME,
+//                    "email"
+//            );
+//
+//            createTableIfMissing(
+//                    client,
+//                    RegistrationOtp.TABLE_NAME,
+//                    "email"
+//            );
+//
+//            createTableIfMissing(
+//                    client,
+//                    Event.TABLE_NAME,
+//                    "eventId"
+//            );
+//        };
+//    }
 
     private static void createTableIfMissing(
             DynamoDbClient client,
@@ -246,20 +246,20 @@ public class DynamoConfig {
             );
         }
     }
-    @Bean
-    @Order(1)
-    public ApplicationRunner verifyDynamoConnection(
-            DynamoDbClient client) {
-
-        return args -> {
-
-            System.out.println("===== DynamoDB Tables =====");
-
-            client.listTablesPaginator()
-                    .tableNames()
-                    .forEach(System.out::println);
-
-            System.out.println("============================");
-        };
-    }
+//    @Bean
+//    @Order(1)
+//    public ApplicationRunner verifyDynamoConnection(
+//            DynamoDbClient client) {
+//
+//        return args -> {
+//
+//            System.out.println("===== DynamoDB Tables =====");
+//
+//            client.listTablesPaginator()
+//                    .tableNames()
+//                    .forEach(System.out::println);
+//
+//            System.out.println("============================");
+//        };
+//    }
 }
