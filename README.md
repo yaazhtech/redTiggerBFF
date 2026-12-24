@@ -3,15 +3,23 @@
 ## OTP signup and login
 
 On startup, the app creates an active `ADMIN` account for `business@yaazhtech.com` if that email
-does not already exist. Override the address with the `ADMIN_EMAIL` environment variable. The
-admin signs in through the same email OTP endpoints as other members and must be able to receive
-email using the configured SES setup.
+does not already exist. Override the address with `app.admin.email` in the local configuration.
+The admin signs in through the same email OTP endpoints as other members and must be able to
+receive email using the configured SES setup.
 
-For local development, set each variable separately in the IDE run configuration. `JWT_SECRET`
-must be a securely generated secret of at least 32 characters. SES uses the AWS SDK credential
-chain, so configure `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` (and `AWS_SESSION_TOKEN` when
-using temporary credentials). `DYNAMODB_ACCESS_KEY` and `DYNAMODB_SECRET_KEY` only configure
-DynamoDB; they are not used by SES.
+Configuration is in properties files; no IDE environment variables are required.
+`src/main/resources/application.properties` is the production configuration. Fill its blank values
+with production credentials/settings. SES reads `amazon.ses.accessKey`, `amazon.ses.secretKey`,
+and `amazon.ses.region`. DynamoDB reads `amazon.aws.accessKey`, `amazon.aws.secretKey`, and
+`amazon.aws.region`. There is only one DynamoDB credential pair; no separate `DYNAMODB_ACCESS_KEY`
+or `DYNAMODB_SECRET_KEY` settings are needed. Leave `DYNAMODB_ENDPOINT` blank when using AWS
+DynamoDB. `JWT_SECRET` must be a securely generated secret of at least 32 characters.
+
+The root `application-local.properties` is used for local runs and overrides production settings.
+It is git-ignored, points DynamoDB to `http://localhost:8009`, and uses dummy local DynamoDB
+credentials. Add SES credentials to `amazon.ses.accessKey` and `amazon.ses.secretKey` there only
+when you want to send real SES emails locally. Do not copy production DynamoDB settings over the
+local endpoint or commit real credentials/secrets.
 
 New members verify their email before registration:
 
@@ -29,11 +37,8 @@ admin approve/reject are not used.
 
 Codes are valid for 10 minutes, allow at most five attempts, and cannot be reused. They are stored
 as HMAC hashes in the `RedTigersRegistrationOtps` DynamoDB table. The sender defaults to
-`info@yaazhtech.com`; override it with `OTP_FROM_EMAIL` or `APPLICATION_EMAIL_FROM`. The sender
-must be verified in SES. SES uses `amazon.aws.region` and the AWS SDK default credential chain;
-provide AWS credentials with `ses:SendEmail` permission through the AWS default credential chain.
-For local development, set `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in the IDE run
-configuration (also set `AWS_SESSION_TOKEN` when using temporary credentials). The local DynamoDB
-dummy credentials are not valid for SES. In SES sandbox mode, recipient addresses must also be
+`info@yaazhtech.com`; change `application.email.from` in the properties file to override it. The sender
+must be verified in SES. SES uses `amazon.ses.region` and the configured credentials; grant the
+AWS identity `ses:SendEmail` permission. In SES sandbox mode, recipient addresses must also be
 verified. Enable DynamoDB TTL on
 `expiresAtEpochSeconds` in deployed environments so expired records are eventually removed.

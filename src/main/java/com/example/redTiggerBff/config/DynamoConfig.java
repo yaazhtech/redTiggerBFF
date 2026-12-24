@@ -34,9 +34,9 @@ public class DynamoConfig {
     @Bean
     public DynamoDbClient dynamoDbClient(
             @Value("${amazon.aws.region}") String region,
-            @Value("${amazon.dynamodb.endpoint:}") String endpoint,
-            @Value("${amazon.aws.accessKey:}") String accessKey,
-            @Value("${amazon.aws.secretKey:}") String secretKey) {
+            @Value("${DYNAMODB_ENDPOINT}") String endpoint,
+            @Value("${amazon.aws.accessKey}") String accessKey,
+            @Value("${amazon.aws.secretKey}") String secretKey) {
 
         DynamoDbClientBuilder builder = DynamoDbClient.builder()
                 .region(Region.of(region));
@@ -58,7 +58,7 @@ public class DynamoConfig {
 
             if (secretKey == null || secretKey.isBlank()) {
                 throw new IllegalArgumentException(
-                        "DynamoDB secret key is missing"
+                        "AWS secret key is missing"
                 );
             }
 
@@ -68,6 +68,12 @@ public class DynamoConfig {
                                     accessKey,
                                     secretKey
                             )
+                    )
+            );
+        } else if (endpoint != null && !endpoint.isBlank()) {
+            builder.credentialsProvider(
+                    StaticCredentialsProvider.create(
+                            AwsBasicCredentials.create("dummy", "dummy")
                     )
             );
         }
@@ -154,7 +160,7 @@ public class DynamoConfig {
     @Order(0)
     public ApplicationRunner createDynamoTableIfMissing(
             DynamoDbClient client,
-            @Value("${app.dynamodb.create-tables:false}")
+            @Value("${CREATE_DYNAMODB_TABLES}")
             boolean createTables) {
 
         return args -> {
