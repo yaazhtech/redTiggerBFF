@@ -37,7 +37,7 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(
             HttpSecurity http,
             DynamoDbTable<Member> table,
-            @Value("${CORS_ORIGINS}") String origins
+            @Value("${app.cors.origins:http://localhost:8081}") String origins
     ) throws Exception {
 
         CorsConfiguration cors = new CorsConfiguration();
@@ -123,7 +123,7 @@ public class SecurityConfig {
 
     @Bean
     public SecretKey jwtKey(
-            @Value("${JWT_SECRET}") String secret
+            @Value("${app.jwt.secret}") String secret
     ) {
 
         if (secret == null ||
@@ -159,7 +159,7 @@ public class SecurityConfig {
     @Order(1)
     public ApplicationRunner seedAdmin(
             DynamoDbTable<Member> table,
-            @Value("${ADMIN_EMAIL}") String email
+            @Value("${app.admin.email:}") String email
     ) {
 
         return args -> {
