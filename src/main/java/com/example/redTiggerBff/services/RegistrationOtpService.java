@@ -55,7 +55,7 @@ public class RegistrationOtpService {
             DynamoDbTable<Member> memberTable,
             SesClient sesClient,
             @Value("${app.otp.from:}") String fromEmail,
-            @Value("${app.jwt.secret}") String hashSecret) {
+            @Value("${JWT_SECRET}") String hashSecret) {
         this.otpTable = otpTable;
         this.memberTable = memberTable;
         this.sesClient = sesClient;
@@ -66,7 +66,7 @@ public class RegistrationOtpService {
     @PostConstruct
     void validateConfiguration() {
         if (hashSecret.getBytes(StandardCharsets.UTF_8).length < 32) {
-            throw new IllegalStateException("app.jwt.secret must contain at least 32 bytes");
+            throw new IllegalStateException("JWT_SECRET must contain at least 32 bytes");
         }
     }
 
@@ -199,9 +199,8 @@ public class RegistrationOtpService {
                     && e.getMessage().toLowerCase(Locale.ROOT).contains("credential")) {
                 log.error("AWS credentials are unavailable while sending OTP email for {}", email, e);
                 throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                        "AWS credentials are not configured for SES. Set AWS_ACCESS_KEY_ID and "
-                                + "AWS_SECRET_ACCESS_KEY in the application run configuration "
-                                + "(and AWS_SESSION_TOKEN if using temporary credentials), then restart.");
+                        "AWS credentials are not configured for SES. Set amazon.ses.accessKey and "
+                                + "amazon.ses.secretKey in the active properties file, then restart.");
             }
             log.error("Could not connect to SES to send OTP email for {}", email, e);
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
@@ -322,7 +321,9 @@ public class RegistrationOtpService {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 
-    private static boolean canLogin(Member member) {
-        return "ACTIVE".equals(member.getStatus()) || "APPROVED".equals(member.getStatus());
+    private boolean canLogin(Member member) {
+        return member != null
+                && "ACTIVE".equals(member.getStatus())
+                && "PAID".equals(member.getFeePaymentStatus());
     }
 }

@@ -78,6 +78,15 @@ public class MembershipController {
                 "message", "Email verified successfully"
         );
     }
+@CrossOrigin
+    @GetMapping("/payment/status")
+    public ResponseEntity<Member> getPaymentStatus(
+            @RequestParam String email) {
+
+        return ResponseEntity.ok(
+                service.getPaymentStatus(email)
+        );
+    }
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, String>> handleResponseStatusException(ResponseStatusException e) {
         return ResponseEntity.status(e.getStatusCode())

@@ -41,24 +41,24 @@ public class AuthController {
 
     @Value("${app.jwt.ttl-hours:8}")
     private long jwtTtlHours;
-
+@CrossOrigin
     @PostMapping("/auth/send-otp")
     public Map<String, String> sendLoginOtp(@Valid @RequestBody EmailRequest request) {
         registrationOtpService.sendLoginOtp(request.email());
         return Map.of("message", "Login code sent to " + normalize(request.email()));
     }
-
+@CrossOrigin
     @PostMapping("/auth/verify-otp")
     public Map<String, Object> verifyLoginOtp(@Valid @RequestBody VerifyOtp request) {
         Member m = registrationOtpService.verifyLoginOtp(request.email(), request.otp());
         return session(m);
     }
-
+@CrossOrigin
     @GetMapping("/members/me")
     public Map<String, Object> me(Principal principal) {
         return profile(require(principal.getName()));
     }
-
+@CrossOrigin
     @GetMapping("/admin/applications")
     public List<Map<String, Object>> applications() {
         return table.scan().items().stream()
@@ -66,13 +66,14 @@ public class AuthController {
                 .map(this::application).toList();
     }
 
+    @CrossOrigin
     @GetMapping("/admin/members")
     public List<Map<String, Object>> members() {
         return table.scan().items().stream()
                 .filter(m -> m.getRole() != null)
                 .map(this::profile).toList();
     }
-
+@CrossOrigin
     @PutMapping("/admin/members/{email}/role")
     public void role(@PathVariable String email, @RequestBody RoleChange r, Principal principal) {
         if (email.equalsIgnoreCase(principal.getName())) {
@@ -91,7 +92,7 @@ public class AuthController {
         m.setRole(r.role().toUpperCase(Locale.ROOT));
         table.putItem(m);
     }
-
+@CrossOrigin
     @PutMapping("/admin/members/{email}/fee")
     public void fee(@PathVariable String email, @RequestBody Fee f) {
         Member m = require(email);

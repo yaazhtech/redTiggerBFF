@@ -7,4 +7,12 @@ public final class Enums {
     public enum Occupation { STUDENT, IT_PROFESSIONAL, OTHER }
     public enum PaymentMethod { BANK_TRANSFER, SEPA_DIRECT_DEBIT }
     public enum Status { ACTIVE, RESIGNED }
+    public enum FeePaymentStatus {
+        OUTSTANDING,
+        PENDING,
+        PAID,
+        FAILED,
+        NOT_REQUIRED
+    }
+
 }
