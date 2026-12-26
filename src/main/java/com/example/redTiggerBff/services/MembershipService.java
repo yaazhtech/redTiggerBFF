@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import software.amazon.awssdk.enhanced.dynamodb.DynamoDbTable;
 import software.amazon.awssdk.enhanced.dynamodb.Expression;
+import software.amazon.awssdk.enhanced.dynamodb.Key;
 import software.amazon.awssdk.enhanced.dynamodb.model.PutItemEnhancedRequest;
 import software.amazon.awssdk.services.dynamodb.model.ConditionalCheckFailedException;
 
@@ -74,18 +75,16 @@ public class MembershipService {
         boolean isStudent =
                 r.occupation() == Enums.Occupation.STUDENT;
 
-        m.setAnnualFeeEur(isStudent ? 0 : 30);
-
-        m.setFeePaymentStatus(
-                isStudent ? "NOT_REQUIRED" : "OUTSTANDING"
-        );
+        m.setAnnualFeeEur(30);
+        m.setFeePaymentStatus("OUTSTANDING");
+        m.setPaymentMethod("BANK_TRANSFER");
 
         m.setNewsletterOptIn(r.newsletterOptIn());
         m.setPrivacyAcceptedAt(now);
         m.setStatutesAcceptedAt(now);
         m.setMessage(r.message());
         m.setRole("MEMBER");
-        m.setStatus(Enums.Status.ACTIVE.name());
+        m.setStatus("PAYMENT_PENDING");
         m.setCreatedAt(now);
 
         try {
@@ -119,6 +118,26 @@ public class MembershipService {
         );
 
         return m;
+    }
+    public Member getPaymentStatus(String email) {
+
+        String normalizedEmail = email.trim()
+                .toLowerCase(Locale.ROOT);
+
+        Key key = Key.builder()
+                .partitionValue(normalizedEmail)
+                .build();
+
+        Member member = memberTable.getItem(key);
+
+        if (member == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Member application not found"
+            );
+        }
+
+        return member;
     }
     private void validate(RegisterRequest r) {
 

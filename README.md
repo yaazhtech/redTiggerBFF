@@ -15,9 +15,10 @@ and `amazon.ses.region`. DynamoDB reads `amazon.aws.accessKey`, `amazon.aws.secr
 or `DYNAMODB_SECRET_KEY` settings are needed. Leave `DYNAMODB_ENDPOINT` blank when using AWS
 DynamoDB. `JWT_SECRET` must be a securely generated secret of at least 32 characters.
 
-The root `application-local.properties` is used for local runs and overrides production settings.
-It is git-ignored, points DynamoDB to `http://localhost:8009`, and uses dummy local DynamoDB
-credentials. Add SES credentials to `amazon.ses.accessKey` and `amazon.ses.secretKey` there only
+The IDE run configuration activates the `dev` profile.
+`src/main/resources/application-dev.properties` overrides production settings, points DynamoDB to
+`http://localhost:8009`, uses dummy local DynamoDB credentials, and supplies a development-only JWT
+secret. Add SES credentials to `amazon.ses.accessKey` and `amazon.ses.secretKey` in that file only
 when you want to send real SES emails locally. Do not copy production DynamoDB settings over the
 local endpoint or commit real credentials/secrets.
 

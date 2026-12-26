@@ -321,7 +321,9 @@ public class RegistrationOtpService {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 
-    private static boolean canLogin(Member member) {
-        return "ACTIVE".equals(member.getStatus()) || "APPROVED".equals(member.getStatus());
+    private boolean canLogin(Member member) {
+        return member != null
+                && "ACTIVE".equals(member.getStatus())
+                && "PAID".equals(member.getFeePaymentStatus());
     }
 }

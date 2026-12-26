@@ -43,6 +43,14 @@ public class Member {
     private String enrolledUntil;
     private String occupationDetail;
 
+    private String paymentReference;
+    private String paymentTransactionId;
+    private String paymentVerifiedAt;
+    private String paymentVerifiedBy;
+
+
+
+
     @DynamoDbPartitionKey
     public String getEmail() { return email; }
 

@@ -75,6 +75,7 @@ public class SecurityConfig {
                                 "/api/auth/**",
                                 "/api/membership/memberRegistration",
                                 "/api/membership/registration-otp",
+                                "/api/membership/payment/status",
                                 "/api/auth/send-otp",
                                 "/api/auth/verify-otp",
                                 "/api/membership/verify-registration-otp"
