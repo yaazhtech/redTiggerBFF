@@ -1,10 +1,13 @@
 package com.example.redTiggerBff.controller;
 
+import com.example.redTiggerBff.entity.Event;
 import com.example.redTiggerBff.entity.Member;
+import com.example.redTiggerBff.services.EventService;
 import com.example.redTiggerBff.services.RegistrationOtpService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import jakarta.validation.Valid;
@@ -37,6 +40,7 @@ public class AuthController {
 
     private final DynamoDbTable<Member> table;
     private final JwtEncoder jwtEncoder;
+    private final EventService eventService;
     private final RegistrationOtpService registrationOtpService;
 
     @Value("${app.jwt.ttl-hours:8}")
@@ -70,8 +74,11 @@ public class AuthController {
     @GetMapping("/admin/members")
     public List<Map<String, Object>> members() {
         return table.scan().items().stream()
+                .filter(m -> m.getEmail() != null)
+                .filter(m -> !m.getEmail().startsWith("OTP#"))
                 .filter(m -> m.getRole() != null)
-                .map(this::profile).toList();
+                .map(this::profile)
+                .toList();
     }
 @CrossOrigin
     @PutMapping("/admin/members/{email}/role")
@@ -92,14 +99,14 @@ public class AuthController {
         m.setRole(r.role().toUpperCase(Locale.ROOT));
         table.putItem(m);
     }
-@CrossOrigin
-    @PutMapping("/admin/members/{email}/fee")
-    public void fee(@PathVariable String email, @RequestBody Fee f) {
-        Member m = require(email);
-        m.setFeePaidYear(f.year());
-        m.setFeePaymentStatus("PAID");
-        table.putItem(m);
-    }
+//@CrossOrigin
+//    @PutMapping("/admin/members/{email}/fee")
+//    public void fee(@PathVariable String email, @RequestBody Fee f) {
+//        Member m = require(email);
+//        m.setFeePaidYear(f.year());
+//        m.setFeePaymentStatus("PAID");
+//        table.putItem(m);
+//    }
 
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, String>> onError(ResponseStatusException e) {
@@ -146,14 +153,36 @@ public class AuthController {
                 ? "inactive"
                 : m.getStatus().toLowerCase(Locale.ROOT));
 
-        p.put("feePaidYear", m.getFeePaidYear());
-
-        p.put("feePaymentStatus",
-                m.getFeePaymentStatus() == null
-                        ? "OUTSTANDING"
-                        : m.getFeePaymentStatus());
+//        p.put("feePaidYear", m.getFeePaidYear());
+//
+//        p.put("feePaymentStatus",
+//                m.getFeePaymentStatus() == null
+//                        ? "OUTSTANDING"
+//                        : m.getFeePaymentStatus());
 
         return p;
+    }
+    //for home page
+    @CrossOrigin
+    @GetMapping("/allEvents")
+    public List<Event> getEvents(Authentication authentication) {
+
+        boolean canViewMembersOnly =
+                authentication != null
+                        && authentication.isAuthenticated()
+                        && authentication.getAuthorities().stream()
+                        .anyMatch(a ->
+                                "ROLE_ADMIN".equals(a.getAuthority())
+                                        || "ROLE_MEMBER".equals(a.getAuthority())
+                        );
+
+        return eventService.getAllEvents()
+                .stream()
+                .filter(event ->
+                        !Boolean.TRUE.equals(event.getMembersOnly())
+                                || canViewMembersOnly
+                )
+                .toList();
     }
 
     private Map<String, Object> application(Member m) {

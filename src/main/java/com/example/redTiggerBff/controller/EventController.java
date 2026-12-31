@@ -78,7 +78,7 @@ public class EventController {
     @CrossOrigin
     @DeleteMapping("delete/{eventId}")
     public Map<String, String> deleteEvent(
-            @PathVariable ("eventId") String eventId
+            @PathVariable("eventId") String eventId
     ) {
 
         eventService.deleteEvent(eventId);
@@ -87,27 +87,5 @@ public class EventController {
                 "message",
                 "Event deleted successfully"
         );
-    }
-    //for home page
-    @CrossOrigin
-    @GetMapping("/allEvents")
-    public List<Event> getEvents(
-            Authentication authentication
-    ) {
-
-        boolean canViewMembersOnly =
-                authentication.getAuthorities().stream()
-                        .anyMatch(a ->
-                                a.getAuthority().equals("ROLE_ADMIN")
-                                        || a.getAuthority().equals("ROLE_MEMBER")
-                        );
-
-        return eventService.getAllEvents()
-                .stream()
-                .filter(event ->
-                        !Boolean.TRUE.equals(event.getMembersOnly())
-                                || canViewMembersOnly
-                )
-                .toList();
     }
 }

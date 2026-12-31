@@ -1,5 +1,6 @@
 package com.example.redTiggerBff.services;
 
+import com.example.redTiggerBff.config.ReviewAccount;
 import com.example.redTiggerBff.entity.Member;
 import com.example.redTiggerBff.entity.RegistrationOtp;
 import jakarta.annotation.PostConstruct;
@@ -40,7 +41,9 @@ import java.util.Locale;
 @Slf4j
 public class RegistrationOtpService {
 
-    private static final long OTP_TTL_SECONDS = 600;
+    private static final long LOGIN_OTP_TTL_SECONDS = 600;          // 10 minutes
+    private static final long REGISTRATION_OTP_TTL_SECONDS = 1800;  // 30 minutes: the form is long
+    private static final long RESEND_WAIT_SECONDS = 60;
     private static final int MAX_ATTEMPTS = 5;
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -49,18 +52,21 @@ public class RegistrationOtpService {
     private final SesClient sesClient;
     private final String fromEmail;
     private final String hashSecret;
+    private final ReviewAccount reviewAccount;
 
     public RegistrationOtpService(
             DynamoDbTable<RegistrationOtp> otpTable,
             DynamoDbTable<Member> memberTable,
             SesClient sesClient,
             @Value("${app.otp.from:}") String fromEmail,
-            @Value("${JWT_SECRET}") String hashSecret) {
+            @Value("${JWT_SECRET}") String hashSecret,
+            ReviewAccount reviewAccount) {
         this.otpTable = otpTable;
         this.memberTable = memberTable;
         this.sesClient = sesClient;
         this.fromEmail = fromEmail;
         this.hashSecret = hashSecret;
+        this.reviewAccount = reviewAccount;
     }
 
     @PostConstruct
@@ -86,6 +92,9 @@ public class RegistrationOtpService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
                     "No active member account found for this email.");
         }
+        if (reviewAccount.appliesTo(member)) {
+            return; // fixed code, no email is sent
+        }
         createOtp(email, "login");
     }
 
@@ -96,7 +105,11 @@ public class RegistrationOtpService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
                     "No active member account found for this email.");
         }
-        verifyAndConsumeNormalized(email, otp, true);
+        if (!reviewAccount.appliesTo(member)) {
+            verifyAndConsumeNormalized(email, otp, true);
+        } else if (!reviewAccount.matches(otp)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid login code.");
+        }
 
         // Repair legacy accounts and activate accounts approved before the OTP-only flow.
         boolean memberChanged = false;
@@ -124,16 +137,21 @@ public class RegistrationOtpService {
         long now = Instant.now().getEpochSecond();
         String otp = "%06d".formatted(RANDOM.nextInt(1_000_000));
         String otpHash = hashOtp(email, otp);
+        long ttl = "registration".equals(purpose)
+                ? REGISTRATION_OTP_TTL_SECONDS
+                : LOGIN_OTP_TTL_SECONDS;
 
         RegistrationOtp record = new RegistrationOtp();
-        record.setEmail(email);
+        record.setEmail("OTP#" + email);
         record.setOtpHash(otpHash);
-        record.setExpiresAtEpochSeconds(now + OTP_TTL_SECONDS);
+        record.setExpiresAtEpochSeconds(now + ttl);
         record.setAttempts(0);
 
         Expression availableOrExpired = Expression.builder()
-                .expression("attribute_not_exists(email) OR expiresAtEpochSeconds <= :now")
-                .putExpressionValue(":now", AttributeValue.builder().n(Long.toString(now)).build())
+                .expression("attribute_not_exists(email) OR expiresAtEpochSeconds <= :cutoff")
+                // a new code may replace the old one after RESEND_WAIT_SECONDS
+                .putExpressionValue(":cutoff", AttributeValue.builder()
+                        .n(Long.toString(now + ttl - RESEND_WAIT_SECONDS)).build())
                 .build();
         try {
             otpTable.putItem(PutItemEnhancedRequest.builder(RegistrationOtp.class)
@@ -154,8 +172,8 @@ public class RegistrationOtpService {
                                     .build())
                             .body(Body.builder()
                                     .text(Content.builder().data(
-                                            "Your Red Tigers "  + purpose +   " OTP is  " + otp
-                                                    + ". It expires in 10 minutes.").build())
+                                            "Your Red Tigers " + purpose + " OTP is  " + otp
+                                                    + ". It expires in " + (ttl / 60) + " minutes.").build())
                                     .build())
                             .build())
                     .build());
@@ -210,28 +228,19 @@ public class RegistrationOtpService {
     }
 
     public void verifyAndConsume(String requestedEmail, String otp) {
-        verifyAndConsumeNormalized(
-                normalizeEmail(requestedEmail), otp, true);
+        verifyAndConsumeNormalized(normalizeEmail(requestedEmail), otp, true);
     }
 
     public void verifyRegistrationOtp(String requestedEmail, String otp) {
-        verifyAndConsumeNormalized(
-                normalizeEmail(requestedEmail), otp, false);
+        verifyAndConsumeNormalized(normalizeEmail(requestedEmail), otp, false);
     }
 
-
-    private void verifyAndConsumeNormalized(String email, String otp,boolean consume) {
-        RegistrationOtp record = otpTable.getItem(Key.builder().partitionValue(email).build());
+    private void verifyAndConsumeNormalized(String email, String otp, boolean consume) {
+        RegistrationOtp record = otpTable.getItem(Key.builder().partitionValue("OTP#" + email).build());
         if (record == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "No registration code found. Please request a new one.");
         }
-        // Verify without deleting the OTP.
-// The OTP will be consumed during final registration.
-        if (!consume) {
-            return;
-        }
-
         long now = Instant.now().getEpochSecond();
         if (record.getExpiresAtEpochSeconds() <= now) {
             deleteIfHashMatches(email, record.getOtpHash());
@@ -275,6 +284,11 @@ public class RegistrationOtpService {
                             + " attempt(s) remaining.");
         }
 
+        // The code is correct. Keep it if it is still needed for final registration.
+        if (!consume) {
+            return;
+        }
+
         Expression stillValid = Expression.builder()
                 .expression("otpHash = :hash AND expiresAtEpochSeconds > :now AND attempts < :max")
                 .putExpressionValue(":hash", AttributeValue.builder().s(record.getOtpHash()).build())
@@ -283,7 +297,7 @@ public class RegistrationOtpService {
                 .build();
         try {
             otpTable.deleteItem(DeleteItemEnhancedRequest.builder()
-                    .key(Key.builder().partitionValue(email).build())
+                    .key(Key.builder().partitionValue("OTP#" + email).build())
                     .conditionExpression(stillValid)
                     .build());
         } catch (ConditionalCheckFailedException e) {
@@ -323,7 +337,6 @@ public class RegistrationOtpService {
 
     private boolean canLogin(Member member) {
         return member != null
-                && "ACTIVE".equals(member.getStatus())
-                && "PAID".equals(member.getFeePaymentStatus());
+                && "ACTIVE".equals(member.getStatus());
     }
 }

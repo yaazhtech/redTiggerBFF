@@ -6,8 +6,7 @@ import software.amazon.awssdk.enhanced.dynamodb.mapper.annotations.DynamoDbParti
 @DynamoDbBean
 public class RegistrationOtp {
 
-    public static final String TABLE_NAME = "RedTigersRegistrationOtps";
-
+    public static final String TABLE_NAME = "RedTigersMembers";
     private String email;
     private String otpHash;
     private Long expiresAtEpochSeconds;
