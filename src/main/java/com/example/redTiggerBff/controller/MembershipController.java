@@ -52,8 +52,8 @@ public class MembershipController {
         return Map.of(
                 "memberId", m.getMemberId(),
                 "status", m.getStatus(),
-                "feePaymentStatus", m.getFeePaymentStatus(),
-                "annualFeeEur", m.getAnnualFeeEur());
+                "message", "Membership registration successful"
+        );
     }
 
     public record VerifyRegistrationOtpRequest(
@@ -76,15 +76,6 @@ public class MembershipController {
         return Map.of(
                 "verified", true,
                 "message", "Email verified successfully"
-        );
-    }
-@CrossOrigin
-    @GetMapping("/payment/status")
-    public ResponseEntity<Member> getPaymentStatus(
-            @RequestParam String email) {
-
-        return ResponseEntity.ok(
-                service.getPaymentStatus(email)
         );
     }
     @ExceptionHandler(ResponseStatusException.class)

@@ -20,8 +20,7 @@ public record RegisterRequest(
         @NotNull Enums.Occupation occupation,
         @Size(max = 150) String company,
         @Size(max = 100) String jobTitle,
-        @NotNull Enums.PaymentMethod paymentMethod,
-        @AssertTrue boolean privacyAccepted,
+               @AssertTrue boolean privacyAccepted,
         @AssertTrue boolean statutesAccepted,
         boolean newsletterOptIn,
         @Size(max = 1000) String message

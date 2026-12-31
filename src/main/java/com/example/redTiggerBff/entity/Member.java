@@ -28,8 +28,8 @@ public class Member {
     private String occupation;
     private String company;
     private String jobTitle;
-    private String paymentMethod;
-    private Integer annualFeeEur;
+   // private String paymentMethod;
+   // private Integer annualFeeEur;
     private Boolean newsletterOptIn;
     private Instant privacyAcceptedAt;
     private Instant statutesAcceptedAt;
@@ -37,16 +37,16 @@ public class Member {
     private String status;
     private Instant createdAt;
     private String role;
-    private Integer feePaidYear;
-    private String feePaymentStatus;
+  //  private Integer feePaidYear;
+  //  private String feePaymentStatus;
     private String university;
     private String enrolledUntil;
     private String occupationDetail;
 
-    private String paymentReference;
-    private String paymentTransactionId;
-    private String paymentVerifiedAt;
-    private String paymentVerifiedBy;
+//    private String paymentReference;
+//    private String paymentTransactionId;
+//    private String paymentVerifiedAt;
+//    private String paymentVerifiedBy;
 
 
 

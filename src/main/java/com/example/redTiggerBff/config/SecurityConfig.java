@@ -78,13 +78,13 @@ public class SecurityConfig {
                                 "/api/membership/payment/status",
                                 "/api/auth/send-otp",
                                 "/api/auth/verify-otp",
-                                "/api/membership/verify-registration-otp"
+                                "/api/membership/verify-registration-otp",
+                                "/api/allEvents"
                         ).permitAll()
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/admin/events/allEvents"
-                        ).authenticated()
-
+                        ).permitAll()
                         .requestMatchers("/api/admin/**")
                         .hasRole("ADMIN")
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")

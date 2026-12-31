@@ -38,7 +38,7 @@ public class MembershipService {
                 .trim()
                 .toLowerCase(Locale.ROOT);
 
-        // Verify OTP without consuming it
+        // Check the OTP, but keep it until the member is saved
         registrationOtpService.verifyRegistrationOtp(
                 email,
                 r.otp()
@@ -69,22 +69,25 @@ public class MembershipService {
         m.setOccupation(r.occupation().name());
         m.setCompany(r.company());
         m.setJobTitle(r.jobTitle());
-        m.setPaymentMethod(r.paymentMethod().name());
+//        m.setPaymentMethod(r.paymentMethod().name());
+//
+//        // Fee is decided by the server
+//        boolean isStudent =
+//                r.occupation() == Enums.Occupation.STUDENT;
+//
+//        m.setAnnualFeeEur(30);
+//        m.setFeePaymentStatus("OUTSTANDING");
+//        m.setPaymentMethod("BANK_TRANSFER");
 
-        // Fee is decided by the server
-        boolean isStudent =
-                r.occupation() == Enums.Occupation.STUDENT;
-
-        m.setAnnualFeeEur(30);
-        m.setFeePaymentStatus("OUTSTANDING");
-        m.setPaymentMethod("BANK_TRANSFER");
-
+        // Free membership for all categories
+//        m.setAnnualFeeEur(0);
+//        m.setFeePaymentStatus("NOT_REQUIRED");
         m.setNewsletterOptIn(r.newsletterOptIn());
         m.setPrivacyAcceptedAt(now);
         m.setStatutesAcceptedAt(now);
         m.setMessage(r.message());
         m.setRole("MEMBER");
-        m.setStatus("PAYMENT_PENDING");
+        m.setStatus("ACTIVE");// payment is not required for now
         m.setCreatedAt(now);
 
         try {
